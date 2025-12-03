@@ -1,0 +1,9 @@
+{
+  "SchemaDir": "schemas",
+  "DataDir": "data/rdf",
+  "ResourceDir": "texture",
+  "ShowSkipBytes": false,
+  "Language": "en",
+  "Theme": "Dark",
+  "TableConfigs": {}
+}

@@ -1,0 +1,22 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:semi="https://irihi.tech/semi"
+             xmlns:svc="using:BinTable.UI.Services"
+             x:Class="BinTable.UI.App"
+             RequestedThemeVariant="Default">
+    <Application.Resources>
+        <svc:LocalizationService x:Key="Loc"/>
+        
+        <!-- Light Theme Resource Overrides -->
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="SemiColorBackground0" Color="#F0F2F5"/>
+            <SolidColorBrush x:Key="SemiColorBackground1" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="SemiColorFillQuaternary" Color="#F7F8FA"/>
+        </ResourceDictionary>
+    </Application.Resources>
+    <Application.Styles>
+        <semi:SemiTheme />
+        <StyleInclude Source="avares://Semi.Avalonia.DataGrid/Index.axaml" />
+        <StyleInclude Source="/Styles/CustomStyles.axaml" />
+    </Application.Styles>
+</Application>

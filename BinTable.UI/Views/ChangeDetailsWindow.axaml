@@ -1,0 +1,50 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:BinTable.UI.Views"
+        xmlns:svc="using:BinTable.UI.Services"
+        x:Class="BinTable.UI.Views.ChangeDetailsWindow"
+        x:DataType="views:ChangeDetailsViewModel"
+        Title="{Binding Strings.ChangeDetails, Source={x:Static svc:LocalizationService.Instance}}"
+        Width="990" Height="690"
+        WindowStartupLocation="CenterOwner">
+
+    <Grid RowDefinitions="Auto, *, Auto" Margin="16">
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,16">
+            <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="18"/>
+            <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource SemiColorText2}"/>
+        </StackPanel>
+
+        <!-- Changes List -->
+        <Border Grid.Row="1" BorderThickness="1" BorderBrush="{DynamicResource SemiColorBorder}" CornerRadius="4">
+            <DataGrid ItemsSource="{Binding Changes}" AutoGenerateColumns="False" IsReadOnly="True"
+                      HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{Binding Strings.Type, Source={x:Static svc:LocalizationService.Instance}}" Binding="{Binding ChangeType}" Width="100"/>
+                    <DataGridTextColumn Header="{Binding Strings.RecordId, Source={x:Static svc:LocalizationService.Instance}}" Binding="{Binding RecordId}" Width="150"/>
+                    <DataGridTextColumn Header="{Binding Strings.Field, Source={x:Static svc:LocalizationService.Instance}}" Binding="{Binding FieldName}" Width="150"/>
+                    <DataGridTemplateColumn Header="{Binding Strings.OldValue, Source={x:Static svc:LocalizationService.Instance}}" Width="*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate x:DataType="svc:FieldChange">
+                                <TextBlock Text="{Binding OldValue}" Foreground="#E57373" 
+                                           VerticalAlignment="Center" Margin="8,4" TextTrimming="CharacterEllipsis"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="{Binding Strings.NewValue, Source={x:Static svc:LocalizationService.Instance}}" Width="*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate x:DataType="svc:FieldChange">
+                                <TextBlock Text="{Binding NewValue}" Foreground="#81C784" 
+                                           VerticalAlignment="Center" Margin="8,4" TextTrimming="CharacterEllipsis"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- Footer -->
+        <Button Grid.Row="2" Content="{Binding Strings.Close, Source={x:Static svc:LocalizationService.Instance}}" HorizontalAlignment="Right" Margin="0,16,0,0"
+                Click="CloseButton_Click" Width="80"/>
+    </Grid>
+</Window>

@@ -1,0 +1,111 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    
+    <!-- ============================================ -->
+    <!-- Light Theme Enhancements for better contrast -->
+    <!-- ============================================ -->
+    
+    <!-- Override Background0 for Light theme - slightly gray instead of pure white -->
+    <Style Selector="Window">
+        <Style.Resources>
+            <SolidColorBrush x:Key="LightBg0" Color="#F5F6F8"/>
+            <SolidColorBrush x:Key="LightBg1" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="LightBg2" Color="#FAFBFC"/>
+        </Style.Resources>
+    </Style>
+    
+    <!-- Modern Card Style -->
+    <Style Selector="Border.ModernCard">
+        <Setter Property="Background" Value="{DynamicResource SemiColorBackground1}"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="20"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}"/>
+    </Style>
+    
+    <!-- Elevated Card -->
+    <Style Selector="Border.ElevatedCard">
+        <Setter Property="Background" Value="{DynamicResource SemiColorBackground1}"/>
+        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="Padding" Value="24"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource SemiColorBorder}"/>
+    </Style>
+    
+    <!-- Section Title -->
+    <Style Selector="TextBlock.SectionTitle">
+        <Setter Property="FontSize" Value="18"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Margin" Value="0,0,0,12"/>
+    </Style>
+    
+    <!-- Subtitle -->
+    <Style Selector="TextBlock.Subtitle">
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{DynamicResource SemiColorText2}"/>
+        <Setter Property="Margin" Value="0,0,0,8"/>
+    </Style>
+    
+    <!-- Modern ListBox Item -->
+    <Style Selector="ListBoxItem">
+        <Setter Property="Padding" Value="12,8"/>
+        <Setter Property="Margin" Value="2"/>
+        <Setter Property="CornerRadius" Value="8"/>
+    </Style>
+    
+    <!-- Ghost Button -->
+    <Style Selector="Button.Ghost">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="8,6"/>
+        <Setter Property="CornerRadius" Value="6"/>
+    </Style>
+    
+    <Style Selector="Button.Ghost:pointerover">
+        <Setter Property="Background" Value="{DynamicResource SemiColorFillTertiary}"/>
+    </Style>
+    
+    <!-- Compact DataGrid -->
+    <Style Selector="DataGrid">
+        <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+        <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource SemiColorBorder}"/>
+        <Setter Property="CornerRadius" Value="8"/>
+    </Style>
+    
+    <!-- DataGrid Row -->
+    <Style Selector="DataGridRow">
+        <Setter Property="Padding" Value="0,4"/>
+    </Style>
+    
+    <!-- Tab Control Modern -->
+    <Style Selector="TabItem">
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="Padding" Value="20,12"/>
+    </Style>
+    
+    <!-- Borderless RadioButton -->
+    <Style Selector="RadioButton.Borderless">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="CornerRadius" Value="6"/>
+    </Style>
+    
+    <Style Selector="RadioButton.Borderless:checked">
+        <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SemiColorPrimary}"/>
+    </Style>
+    
+    <!-- Small TextBox -->
+    <Style Selector="TextBox.Small">
+        <Setter Property="MinHeight" Value="32"/>
+        <Setter Property="Padding" Value="10,6"/>
+        <Setter Property="CornerRadius" Value="6"/>
+    </Style>
+    
+    <!-- Small ComboBox -->
+    <Style Selector="ComboBox.Small">
+        <Setter Property="MinHeight" Value="28"/>
+        <Setter Property="Padding" Value="8,4"/>
+    </Style>
+
+</Styles>

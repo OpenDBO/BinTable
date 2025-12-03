@@ -1,0 +1,137 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:BinTable.UI.ViewModels"
+        xmlns:svc="using:BinTable.UI.Services"
+        x:Class="BinTable.UI.Views.TableSelectionWindow"
+        x:DataType="vm:TableSelectionViewModel"
+        Title="BinTable"
+        Width="520" Height="720"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="48"
+        ExtendClientAreaChromeHints="PreferSystemChrome"
+        Background="{DynamicResource SemiColorBackground0}">
+
+    <Design.DataContext>
+        <vm:TableSelectionViewModel/>
+    </Design.DataContext>
+
+    <Grid RowDefinitions="48, Auto, Auto, *">
+        
+        <!-- Custom Title Bar -->
+        <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Background="{DynamicResource SemiColorBackground1}">
+            <!-- Draggable area (left side only) -->
+            <Border Grid.Column="0" PointerPressed="TitleBar_PointerPressed" Background="Transparent">
+                <StackPanel Orientation="Horizontal" Spacing="12" Margin="16,0" VerticalAlignment="Center">
+                    <PathIcon Data="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" 
+                              Width="20" Height="20" Foreground="{DynamicResource SemiColorPrimary}"/>
+                    <TextBlock Text="BinTable Editor" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+            
+            <!-- Settings in Title Bar (not draggable) -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="0,0,140,0" VerticalAlignment="Center">
+                <!-- Theme Selector -->
+                <ComboBox ItemsSource="{Binding AvailableThemes}" SelectedItem="{Binding SelectedTheme}" 
+                          Width="80" MinHeight="28"/>
+                
+                <Border Width="1" Height="20" Background="{DynamicResource SemiColorBorder}" Margin="4,0"/>
+                
+                <!-- Language Toggle -->
+                <StackPanel Orientation="Horizontal" Spacing="0">
+                    <RadioButton Content="EN" GroupName="Lang" IsChecked="{Binding IsEnglish}"
+                                 Command="{Binding SetLanguageCommand}" CommandParameter="en"
+                                 Padding="10,6" Classes="Borderless"/>
+                    <RadioButton Content="中" GroupName="Lang" IsChecked="{Binding IsChinese}"
+                                 Command="{Binding SetLanguageCommand}" CommandParameter="zh"
+                                 Padding="10,6" Classes="Borderless"/>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+        
+        <!-- Hero Section -->
+        <Border Grid.Row="1" Padding="24,20" Background="{DynamicResource SemiColorBackground1}"
+                BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SemiColorBorder}">
+            <StackPanel Spacing="8">
+                <TextBlock Text="{Binding Strings.SelectTable, Source={x:Static svc:LocalizationService.Instance}}" 
+                           FontSize="24" FontWeight="Bold"/>
+                <TextBlock Text="{Binding StatusMessage}" FontSize="13" Foreground="{DynamicResource SemiColorText2}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Environment Config -->
+        <Border Grid.Row="2" Margin="16,16,16,0" Padding="16" CornerRadius="12" 
+                Background="{DynamicResource SemiColorFillQuaternary}">
+            <StackPanel Spacing="12">
+                <TextBlock Text="{Binding Strings.BinTableEnv, Source={x:Static svc:LocalizationService.Instance}}" 
+                           FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource SemiColorText2}"/>
+                
+                <Grid ColumnDefinitions="70, *, Auto" RowDefinitions="Auto, Auto, Auto">
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Strings.Schemas, Source={x:Static svc:LocalizationService.Instance}}" 
+                               VerticalAlignment="Center" FontSize="13" Opacity="0.8"/>
+                    <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding SchemaDir}" Margin="0,0,8,8" Classes="Small"/>
+                    <Button Grid.Row="0" Grid.Column="2" Content="..." Command="{Binding BrowseSchemaDirCommand}" 
+                            Classes="Ghost" Margin="0,0,0,8" Width="36"/>
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding Strings.Data, Source={x:Static svc:LocalizationService.Instance}}" 
+                               VerticalAlignment="Center" FontSize="13" Opacity="0.8"/>
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding DataDir}" Margin="0,0,8,8" Classes="Small"/>
+                    <Button Grid.Row="1" Grid.Column="2" Content="..." Command="{Binding BrowseDataDirCommand}" 
+                            Classes="Ghost" Margin="0,0,0,8" Width="36"/>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding Strings.Resources, Source={x:Static svc:LocalizationService.Instance}}" 
+                               VerticalAlignment="Center" FontSize="13" Opacity="0.8"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding ResourceDir}" Margin="0,0,8,0" Classes="Small"/>
+                    <Button Grid.Row="2" Grid.Column="2" Content="..." Command="{Binding BrowseResourceDirCommand}" 
+                            Classes="Ghost" Width="36"/>
+                </Grid>
+
+                <Button Content="{Binding Strings.InitRefresh, Source={x:Static svc:LocalizationService.Instance}}" 
+                        Command="{Binding InitializeCommand}" HorizontalAlignment="Stretch" Classes="Primary"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Table List -->
+        <Border Grid.Row="3" Margin="16,16,16,16" CornerRadius="12" ClipToBounds="True"
+                BorderThickness="1" BorderBrush="{DynamicResource SemiColorBorder}"
+                Background="{DynamicResource SemiColorBackground1}">
+            <Grid RowDefinitions="Auto, Auto, *">
+                <!-- Header -->
+                <Border Grid.Row="0" Padding="16,12" Background="{DynamicResource SemiColorFillQuaternary}"
+                        BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SemiColorBorder}">
+                    <Grid ColumnDefinitions="*, Auto">
+                        <TextBlock Text="{Binding Strings.AvailableTables, Source={x:Static svc:LocalizationService.Instance}}" 
+                                   FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="{Binding FilteredSchemaNames.Count, StringFormat={}{0} items}" 
+                                   FontSize="12" Foreground="{DynamicResource SemiColorText2}" VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+                
+                <!-- Search Filter -->
+                <Border Grid.Row="1" Padding="12,8" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SemiColorBorder}">
+                    <TextBox Text="{Binding TableFilter}" Watermark="{Binding Strings.SearchPlaceholder, Source={x:Static svc:LocalizationService.Instance}}" 
+                             Classes="ClearButton Small"/>
+                </Border>
+                
+                <!-- List -->
+                <ListBox x:Name="TableListBox" Grid.Row="2" ItemsSource="{Binding FilteredSchemaNames}" 
+                         SelectedItem="{Binding SelectedSchema}" BorderThickness="0"
+                         DoubleTapped="TableListBox_DoubleTapped" Padding="8">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="Auto, *" Margin="4,2">
+                                <Border Width="28" Height="28" CornerRadius="6" 
+                                        Background="{DynamicResource SemiColorPrimaryLight}">
+                                    <PathIcon Data="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" 
+                                              Width="14" Height="14" Foreground="{DynamicResource SemiColorPrimary}"/>
+                                </Border>
+                                <TextBlock Grid.Column="1" Text="{Binding}" VerticalAlignment="Center" 
+                                           Margin="10,0,0,0" FontSize="13"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

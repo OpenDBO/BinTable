@@ -1,0 +1,234 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:BinTable.UI.ViewModels"
+        xmlns:svc="using:BinTable.UI.Services"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="700"
+        x:Class="BinTable.UI.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding Title}"
+        Width="1100" Height="750"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="40"
+        ExtendClientAreaChromeHints="PreferSystemChrome"
+        Background="{DynamicResource SemiColorBackground0}"
+        x:Name="Root">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+    
+    <Grid RowDefinitions="40, *">
+        <!-- Custom Title Bar -->
+        <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Background="{DynamicResource SemiColorBackground1}">
+            <!-- Draggable area -->
+            <Border Grid.Column="0" PointerPressed="TitleBar_PointerPressed" Background="Transparent">
+                <StackPanel Orientation="Horizontal" Spacing="10" Margin="16,0" VerticalAlignment="Center">
+                    <PathIcon Data="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" 
+                              Width="18" Height="18" Foreground="{DynamicResource SemiColorPrimary}"/>
+                    <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+            <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" FontSize="12" 
+                       Foreground="{DynamicResource SemiColorText2}" VerticalAlignment="Center" 
+                       Margin="0,0,150,0"/>
+        </Grid>
+        
+        <Grid Grid.Row="1" ColumnDefinitions="280, 4, *">
+        
+        <!-- Left Column: Instance List & Search -->
+        <Grid Grid.Column="0" RowDefinitions="Auto, Auto, *">
+            <!-- Search Bar -->
+            <Border Grid.Row="0" Padding="8" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SemiColorBorder}">
+                <StackPanel Spacing="4">
+                     <Grid ColumnDefinitions="*, Auto">
+                        <TextBox Grid.Column="0" Text="{Binding SearchKeyword}" Watermark="{Binding Strings.SearchPlaceholder, Source={x:Static svc:LocalizationService.Instance}}" Classes="ClearButton"/>
+                        <Button Grid.Column="1" Content="{Binding Strings.Search, Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding SearchCommand}" Margin="4,0,0,0"/>
+                    </Grid>
+                    <!-- Optional extra field search -->
+                    <ComboBox ItemsSource="{Binding TableFields}" 
+                              SelectedItem="{Binding ExtraSearchField}" 
+                              PlaceholderText="{Binding Strings.SelectExtraField, Source={x:Static svc:LocalizationService.Instance}}"
+                              HorizontalAlignment="Stretch"/>
+                </StackPanel>
+            </Border>
+            
+            <!-- List Box -->
+            <ListBox Grid.Row="2" ItemsSource="{Binding Records}" 
+                     SelectedItem="{Binding SelectedRecord}"
+                     BorderThickness="0">
+                <ListBox.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="{Binding Strings.AddRecordDup, Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding AddRecordCommand}"/>
+                        <MenuItem Header="{Binding Strings.DeleteRecord, Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding DeleteRecordCommand}" Foreground="Red"/>
+                    </ContextMenu>
+                </ListBox.ContextMenu>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ColumnDefinitions="Auto, *">
+                            <Image Grid.Column="0" Source="{Binding Icon}" Width="24" Height="24" Margin="0,0,8,0"
+                                   IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding DisplayTitle}" TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center"
+                                       ToolTip.Tip="{Binding DisplayTitle}"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+
+        <!-- Splitter -->
+        <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="{DynamicResource SemiColorBorder}"/>
+
+        <!-- Right Column: Property Editor / Inspector -->
+        <Grid Grid.Column="2">
+            <TabControl Margin="0" SelectedIndex="{Binding SelectedTabIndex}">
+            <!-- Tab 1: Table Editor (Pure Property Grid) -->
+            <TabItem Header="{Binding Strings.Editor, Source={x:Static svc:LocalizationService.Instance}}">
+                <Grid RowDefinitions="Auto, *">
+                     <!-- Info Panel -->
+                     <Border Grid.Row="0" Padding="8" Background="{DynamicResource SemiColorBackground0}" 
+                             BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SemiColorBorder}"
+                             IsVisible="{Binding ShowSkipBytes}">
+                         <StackPanel Orientation="Horizontal" Spacing="8">
+                             <TextBlock Text="Header Hex:" VerticalAlignment="Center"/>
+                             <TextBox Text="{Binding HeaderHexValue}" Watermark="e.g. 0A 1B FF" Width="300"/>
+                         </StackPanel>
+                     </Border>
+                     
+                     <!-- Property Grid (Label-Value) -->
+                    <ScrollViewer Grid.Row="1" Padding="12">
+                        <ItemsControl ItemsSource="{Binding SelectedRecordFields}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <!-- Label-Value Alignment -->
+                                    <Grid ColumnDefinitions="180, *" Margin="0,0,0,8">
+                                        <!-- Label -->
+                                        <TextBlock Grid.Column="0" Text="{Binding Label}" 
+                                                   VerticalAlignment="Center" 
+                                                   Foreground="{DynamicResource SemiColorText1}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   ToolTip.Tip="{Binding ToolTip}"/>
+                                        
+                                        <!-- Value / Editor -->
+                                        <Panel Grid.Column="1">
+                                            <!-- Text Editor -->
+                                            <TextBox Text="{Binding Value}" 
+                                                     IsReadOnly="{Binding IsReadOnly}" 
+                                                     IsVisible="{Binding !IsBoolean}"
+                                                     Classes="Small"/>
+                                            
+                                            <!-- Boolean Editor -->
+                                            <CheckBox IsChecked="{Binding Value}" 
+                                                      IsEnabled="{Binding !IsReadOnly}"
+                                                      Content="{Binding Value}"
+                                                      IsVisible="{Binding IsBoolean}"/>
+                                        </Panel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <!-- Tab 2: Versions (History & Update Note) -->
+            <TabItem Header="{Binding Strings.Versions, Source={x:Static svc:LocalizationService.Instance}}">
+                <ScrollViewer>
+                    <StackPanel Spacing="16" Margin="16">
+                        
+                        <!-- Update Note Input -->
+                        <Border Classes="ModernCard" Padding="20" CornerRadius="12">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="{Binding Strings.UpdateNote, Source={x:Static svc:LocalizationService.Instance}}" FontWeight="Bold" FontSize="16"/>
+                                <TextBlock Text="{Binding Strings.UpdateNoteHint, Source={x:Static svc:LocalizationService.Instance}}" FontSize="12" Foreground="{DynamicResource SemiColorText2}"/>
+                                <TextBox Text="{Binding UpdateNote}" Watermark="{Binding Strings.UpdateNotePlaceholder, Source={x:Static svc:LocalizationService.Instance}}" Height="80" AcceptsReturn="True"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- History Log -->
+                        <Border Classes="ModernCard" Padding="20" CornerRadius="12">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="{Binding Strings.VersionHistory, Source={x:Static svc:LocalizationService.Instance}}" FontWeight="Bold" FontSize="16"/>
+                                <TextBlock Text="{Binding Strings.VersionHistoryHint, Source={x:Static svc:LocalizationService.Instance}}" FontSize="12" Foreground="{DynamicResource SemiColorText2}"/>
+                                <DataGrid ItemsSource="{Binding HistoryLog}" Height="350" 
+                                          AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Time" Binding="{Binding Timestamp, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" Width="150"/>
+                                        <DataGridTextColumn Header="Note" Binding="{Binding UserNote}" Width="*"/>
+                                        <DataGridTextColumn Header="Summary" Binding="{Binding ActionSummary}" Width="100"/>
+                                        <DataGridTemplateColumn Header="Actions" Width="130">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                                        <Button Content="View" 
+                                                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ViewChangesCommand}" 
+                                                                CommandParameter="{Binding}" 
+                                                                Classes="Small" Width="50"/>
+                                                        <Button Content="Restore" 
+                                                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RestoreBackupCommand}" 
+                                                                CommandParameter="{Binding BackupFile}" 
+                                                                Classes="Small" Width="60"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Tab 3: Tools (Config & Save) -->
+            <TabItem Header="{Binding Strings.Tools, Source={x:Static svc:LocalizationService.Instance}}">
+                <ScrollViewer>
+                    <StackPanel Spacing="16" Margin="16">
+                        
+                        <!-- File Actions -->
+                        <Border Classes="ModernCard" Padding="20" CornerRadius="12">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="{Binding Strings.FileActions, Source={x:Static svc:LocalizationService.Instance}}" FontWeight="Bold" FontSize="16"/>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="{Binding Strings.Save, Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding SaveTableCommand}" Classes="Primary" Width="80"/>
+                                    <Button Content="{Binding Strings.SaveAs, Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding SaveTableAsCommand}" Classes="Secondary"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        
+                        <!-- Display Configuration -->
+                        <Border Classes="ModernCard" Padding="20" CornerRadius="12">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="{Binding Strings.TableDisplayConfig, Source={x:Static svc:LocalizationService.Instance}}" FontWeight="Bold" FontSize="16"/>
+                                <Grid ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto" ShowGridLines="False">
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Strings.IdField, Source={x:Static svc:LocalizationService.Instance}}" VerticalAlignment="Center" Margin="0,0,10,10"/>
+                                    <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding TableFields}" SelectedItem="{Binding ConfigIdField}" Margin="0,0,0,10" HorizontalAlignment="Stretch"/>
+                                    
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding Strings.NameField, Source={x:Static svc:LocalizationService.Instance}}" VerticalAlignment="Center" Margin="0,0,10,10"/>
+                                    <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding TableFields}" SelectedItem="{Binding ConfigNameField}" Margin="0,0,0,10" HorizontalAlignment="Stretch"/>
+                                    
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding Strings.IconField, Source={x:Static svc:LocalizationService.Instance}}" VerticalAlignment="Center" Margin="0,0,10,10"/>
+                                    <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding TableFields}" SelectedItem="{Binding ConfigIconField}" Margin="0,0,0,10" HorizontalAlignment="Stretch"/>
+                                </Grid>
+                                <CheckBox Content="{Binding Strings.ShowHexEditor, Source={x:Static svc:LocalizationService.Instance}}" IsChecked="{Binding ShowSkipBytes}" Margin="0,10,0,0"/>
+                                <Button Content="{Binding Strings.ApplyConfig, Source={x:Static svc:LocalizationService.Instance}}" Command="{Binding ApplyConfigCommand}" HorizontalAlignment="Right"/>
+                            </StackPanel>
+                        </Border>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+            
+            <!-- Language Switch Overlay -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,12,0">
+                <TextBlock Text="English" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="12"/>
+                <ToggleSwitch IsChecked="{Binding IsEnglishFieldNames}" OnContent="" OffContent="" />
+            </StackPanel>
+        </Grid>
+        </Grid>
+    </Grid>
+</Window>

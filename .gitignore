@@ -1,0 +1,73 @@
+# ===================
+# BinTable .gitignore
+# ===================
+
+# ----- C++ / CMake -----
+# Build directories
+BinTable.Core/build/
+BinTable.Core/out/
+BinTable.Core/cmake-build-*/
+
+# Compiled binaries
+*.dll
+*.so
+*.dylib
+*.exe
+*.lib
+*.a
+*.o
+*.obj
+*.pdb
+*.ilk
+*.exp
+
+# ----- C# / .NET -----
+# Build outputs
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.userprefs
+
+# VS Code
+.vscode/
+
+# Visual Studio
+.vs/
+*.VC.db
+*.VC.opendb
+
+# Rider
+.idea/
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+!packages/repositories.config
+project.lock.json
+project.fragment.lock.json
+
+# ----- OS generated -----
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ----- Project specific -----
+# Keep schema files
+schemas/*.json
+data/*.*
+.claude
